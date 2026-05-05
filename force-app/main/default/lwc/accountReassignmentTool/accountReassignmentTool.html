@@ -1,0 +1,143 @@
+<template>
+    <lightning-card title="Account Reassignment Tool" icon-name="standard:account">
+        <div class="panel">
+            <lightning-radio-group
+                name="mode"
+                label="Reassignment Type"
+                value={selectedMode}
+                options={modeOptions}
+                onchange={handleModeChange}
+            ></lightning-radio-group>
+
+            <template if:true={isMoveAll}>
+                <div class="form-grid">
+                    <div class="lookup-field">
+                        <lightning-record-picker
+                            label="Old Salesforce User"
+                            object-api-name="User"
+                            value={oldOwnerId}
+                            placeholder="Search active Salesforce users"
+                            filter={userFilter}
+                            onchange={handleOldOwnerChange}
+                        ></lightning-record-picker>
+                    </div>
+
+                    <div class="lookup-field">
+                        <lightning-record-picker
+                            label="New Salesforce User"
+                            object-api-name="User"
+                            value={newOwnerId}
+                            placeholder="Search active Salesforce users"
+                            filter={userFilter}
+                            onchange={handleNewOwnerChange}
+                        ></lightning-record-picker>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={isAccountUserSelection}>
+                <div class="form-grid">
+                    <div class="medium-field centered-upload">
+                        <lightning-input
+                            type="file"
+                            label="Upload Account and User CSV"
+                            accept=".csv,text/csv"
+                            onchange={handleFileChange}
+                        ></lightning-input>
+                    </div>
+                </div>
+
+                <p class="helper-text">CSV format should contain two columns: Account Id and User Id.</p>
+
+                <template if:true={fileName}>
+                    <div class="file-banner">
+                        <lightning-icon icon-name="doctype:csv" size="small"></lightning-icon>
+                        <span>{fileName}</span>
+                    </div>
+                </template>
+
+                <div class="action-row">
+                    <lightning-button
+                        label="Validate CSV"
+                        variant="neutral"
+                        onclick={handleValidate}
+                        disabled={isValidateDisabled}
+                    ></lightning-button>
+                </div>
+
+                <template if:true={validationResult}>
+                    <div class={validationClass}>
+                        <p class="summary-title">{validationResult.message}</p>
+                        <p>Total Rows: {validationResult.totalRows}</p>
+                        <p>Valid Account/User Rows: {validationResult.validCount}</p>
+                        <p>Invalid Rows: {validationResult.invalidCount}</p>
+                        <template if:true={hasValidationIssues}>
+                            <div class="message-list">
+                                <template for:each={validationResult.invalidMessages} for:item="message">
+                                    <p key={message}>{message}</p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </template>
+
+            <div class="action-row">
+                <template if:false={canDownloadResult}>
+                    <lightning-button
+                        label="Start Reassignment"
+                        variant="brand"
+                        onclick={handleStart}
+                        disabled={isStartDisabled}
+                    ></lightning-button>
+                </template>
+
+                <template if:true={canDownloadResult}>
+                    <button
+                        type="button"
+                        class="download-button"
+                        onclick={handleDownload}
+                    >
+                        Download Result Workbook
+                    </button>
+                </template>
+            </div>
+
+            <template if:true={jobKey}>
+                <section class="status-panel">
+                    <div class="status-header">
+                        <div class="status-copy">
+                            <p class="summary-title">Job Status: {jobStatusLabel}</p>
+                            <p>Current Stage: {currentStageLabel}</p>
+                            <template if:true={hasImpactedAccountCount}>
+                                <p>Impacted Accounts: {jobStatus.impactedAccountCount}</p>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap">
+                        <lightning-progress-bar value={progressValue} size="large"></lightning-progress-bar>
+                        <p class="progress-text">{progressText}</p>
+                    </div>
+
+                    <div class="stage-list">
+                        <template for:each={stageItems} for:item="stage">
+                            <div key={stage.key} class={stage.className}>
+                                <span class="stage-name">{stage.label}</span>
+                                <span class="stage-meta">
+                                    {stage.success} success | {stage.failure} failed
+                                </span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <template if:true={hasJobMessage}>
+                        <div class="error-panel">
+                            {jobStatus.message}
+                        </div>
+                    </template>
+                </section>
+            </template>
+        </div>
+    </lightning-card>
+</template>

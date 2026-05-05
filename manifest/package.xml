@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>AccountReassignmentBatch</members>
+        <members>AccountReassignmentController</members>
+        <members>AccountReassignmentControllerTest</members>
+        <members>AccountReassignmentStore</members>
+        <members>AccountReassignmentStoreTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>accountReassignmentTool</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <version>65.0</version>
+</Package>
