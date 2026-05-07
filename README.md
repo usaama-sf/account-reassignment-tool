@@ -1,48 +1,54 @@
 # Account Reassignment Tool
 
-Reusable Salesforce project structure for an Account Reassignment Tool built with Apex and LWC.
+🚀 Reusable Salesforce project structure for a bulk Account Reassignment Tool built with Apex and LWC.
 
 ## Overview
 
 This packaged project is centered around two public reassignment modes:
 
 - `Move All`
-  Move all accounts from one old owner to one new owner.
+  Move all Accounts from one old owner to one new owner.
 - `Account/User CSV Move`
-  Upload a CSV of `Account Id, User Id` pairs so each account can move to a different target user.
+  Upload a CSV of `Account Id, User Id` pairs so each Account can move to a different target user.
 
 The packaged source is intentionally generic. It does not assume Sold-To / Ship-To relationships, account-role hierarchies, or SAP-based expansion logic.
+
+## Repository
+
+GitHub: [usaama-sf/account-reassignment-tool](https://github.com/usaama-sf/account-reassignment-tool)
 
 ## Project Structure
 
 ```text
 account-reassignment-tool/
-├── README.md
-├── sfdx-project.json
-├── manifest/
-│   └── package.xml
-├── docs/
-│   └── Functional and Technical Doc.docx
-└── force-app/
-    └── main/
-        └── default/
-            ├── classes/
-            │   ├── AccountReassignmentBatch.cls
-            │   ├── AccountReassignmentBatch.cls-meta.xml
-            │   ├── AccountReassignmentController.cls
-            │   ├── AccountReassignmentController.cls-meta.xml
-            │   ├── AccountReassignmentControllerTest.cls
-            │   ├── AccountReassignmentControllerTest.cls-meta.xml
-            │   ├── AccountReassignmentStore.cls
-            │   ├── AccountReassignmentStore.cls-meta.xml
-            │   ├── AccountReassignmentStoreTest.cls
-            │   └── AccountReassignmentStoreTest.cls-meta.xml
-            └── lwc/
-                └── accountReassignmentTool/
-                    ├── accountReassignmentTool.css
-                    ├── accountReassignmentTool.html
-                    ├── accountReassignmentTool.js
-                    └── accountReassignmentTool.js-meta.xml
+|-- README.md
+|-- sfdx-project.json
+|-- manifest/
+|   `-- package.xml
+|-- docs/
+|   `-- Functional and Technical Doc.docx
+`-- force-app/
+    `-- main/
+        `-- default/
+            |-- classes/
+            |   |-- AccountReassignmentBatch.cls
+            |   |-- AccountReassignmentBatch.cls-meta.xml
+            |   |-- AccountReassignmentController.cls
+            |   |-- AccountReassignmentController.cls-meta.xml
+            |   |-- AccountReassignmentControllerTest.cls
+            |   |-- AccountReassignmentControllerTest.cls-meta.xml
+            |   |-- AccountReassignmentStore.cls
+            |   |-- AccountReassignmentStore.cls-meta.xml
+            |   |-- AccountReassignmentStoreTest.cls
+            |   `-- AccountReassignmentStoreTest.cls-meta.xml
+            |-- lwc/
+            |   `-- accountReassignmentTool/
+            |       |-- accountReassignmentTool.css
+            |       |-- accountReassignmentTool.html
+            |       |-- accountReassignmentTool.js
+            |       `-- accountReassignmentTool.js-meta.xml
+            `-- tabs/
+                `-- Account_Reassignment_Tool.tab-meta.xml
 ```
 
 ## Key Components
@@ -50,86 +56,120 @@ account-reassignment-tool/
 ### Apex
 
 - `AccountReassignmentController.cls`
-  - validates uploaded CSV content
-  - starts async reassignment jobs
-  - returns progress status
-  - returns workbook download details
+  Validates uploaded CSV content, starts async reassignment jobs, returns progress status, and returns workbook download details.
 
 - `AccountReassignmentBatch.cls`
-  - processes reassignment in stages
-  - updates accounts, opportunities, contacts, activities, linked files, and owner-aligned team rows
-  - supports both single-target and per-account target-user mapping
+  Processes reassignment in stages and updates Accounts, Opportunities, Contacts, Activities, linked files, and owner-aligned team rows.
 
 - `AccountReassignmentStore.cls`
-  - persists job state in `ContentVersion`
-  - stores row-level stage results
-  - builds the final multi-tab Excel workbook
-  - emails the workbook to the submitting user
+  Persists job state in `ContentVersion`, stores stage results, builds the final multi-tab Excel workbook, and emails the workbook to the submitting user.
 
 ### LWC
 
 - `accountReassignmentTool`
-  - exposes the two public reassignment modes
-  - validates uploads before start
-  - polls async batch progress
-  - swaps the top action area from `Start Reassignment` to `Download Result Workbook` once the workbook is ready
+  Exposes the two public reassignment modes, validates uploads before start, polls async batch progress, and swaps the top action area from `Start Reassignment` to `Download Result Workbook` once the workbook is ready.
 
 ### Tests
 
 - `AccountReassignmentControllerTest.cls`
-  - covers validation, move-all flow, and account/user CSV flow
+  Covers validation, move-all flow, and account/user CSV flow.
 - `AccountReassignmentStoreTest.cls`
-  - covers persisted state, workbook generation, and email/workbook lifecycle
+  Covers persisted state, workbook generation, and email/workbook lifecycle.
+
+### Custom Tab
+
+- `Account_Reassignment_Tool.tab-meta.xml`
+  Adds a Lightning Component tab so admins can expose the tool in the Salesforce app navigation.
 
 ## Generic Design Notes
 
-- The packaged implementation treats the reassignment set as explicit accounts rather than as a hierarchy-specific account model.
-- Child records move only when their ownership matches the original account-owner relationship captured before account reassignment.
+- The packaged implementation treats the reassignment set as explicit Accounts rather than a hierarchy-specific account model.
+- Child records move only when their ownership matches the original account-owner relationship captured before Account reassignment.
 - Account Team Members and Opportunity Team Members are removed only when they still point to the original owner being replaced.
-- The batch does not automatically expand uploaded rows into other related accounts. If an org needs hierarchy expansion, that should be added as a separate configurable rule layer.
+- The batch does not automatically expand uploaded rows into other related Accounts. If an org needs hierarchy expansion, that should be added as a separate configurable rule layer.
 
 ## Edge Cases Covered
 
-- invalid Account Id format in CSV
-- invalid User Id format in CSV
-- inactive or missing target users
-- duplicate account rows mapped to different users in account/user CSV mode
-- accounts already owned by the target user
-- jobs with no impacted records after account-stage filtering
-- workbook tabs with no success or failure rows
-- large-volume reassignment handled through staged async batch execution instead of synchronous LWC chaining
+- Invalid Account Id format in CSV.
+- Invalid User Id format in CSV.
+- Inactive or missing target users.
+- Duplicate Account rows mapped to different users in account/user CSV mode.
+- Accounts already owned by the target user.
+- Jobs with no impacted records after account-stage filtering.
+- Workbook tabs with no success or failure rows.
+- Large-volume reassignment handled through staged async batch execution instead of synchronous LWC chaining.
+
+## Access Setup
+
+After deployment, make sure the users who will open the tool have access to the custom tab.
+
+You can grant this through either:
+
+- a `Profile`
+- a `Permission Set`
+
+Recommended Salesforce setup steps:
+
+1. Go to `Setup -> Permission Sets` or `Setup -> Profiles`.
+2. Open the target Permission Set or Profile.
+3. Go to `Custom Tab Settings`.
+4. Find `Account Reassignment Tool`.
+5. Set the tab to `Default On` or `Available`.
+6. Add the tab to the target Lightning App navigation if needed.
+
+Without tab access, users may have the component deployed but still not see the tool in app navigation.
+
+## Installation
+
+### Option 1: Clone with Git and deploy with Salesforce CLI
+
+```bash
+git clone https://github.com/usaama-sf/account-reassignment-tool.git
+cd account-reassignment-tool
+sf org login web --alias my-org
+sf project deploy start --source-dir force-app --target-org my-org
+```
+
+### Option 2: Deploy using the manifest
+
+```bash
+git clone https://github.com/usaama-sf/account-reassignment-tool.git
+cd account-reassignment-tool
+sf org login web --alias my-org
+sf project deploy start --manifest manifest/package.xml --target-org my-org
+```
+
+### Run tests
+
+```bash
+sf apex run test --tests AccountReassignmentControllerTest,AccountReassignmentStoreTest --result-format human --target-org my-org
+```
+
+### Post-deployment checklist
+
+1. Confirm the custom tab is deployed.
+2. Grant tab access through a Profile or Permission Set.
+3. Add the tab to the required Lightning App navigation.
+4. Open the tool and validate both reassignment modes.
+5. Confirm outbound email settings if workbook attachments should be emailed to submitters.
 
 ## Assumptions
 
-- the org allows ownership changes for the target records
-- the running user has access to the affected accounts and related records
-- any org-specific validation rules or required fields on related objects are already understood and tested in the destination org
-- an org-wide email address is available for outbound workbook delivery, based on the current implementation in `AccountReassignmentStore.cls`
+- The org allows ownership changes for the target records.
+- The running user has access to the affected Accounts and related records.
+- Any org-specific validation rules or required fields on related objects are already understood and tested in the destination org.
+- An org-wide email address or valid outbound email configuration is available for workbook delivery, based on the current implementation in `AccountReassignmentStore.cls`.
 
 ## Suggestions For Broader Reuse
 
-- move email configuration into custom metadata or custom settings
-- externalize any org-specific record filters into a helper or strategy class
-- add an optional extension point for parent-child account expansion if some orgs need hierarchy behavior
-- add more negative tests for org-specific validation rules if the target org has required custom fields on related objects
-- if desired, remove the internal one-owner CSV methods from the controller and keep only the two public modes documented here
-
-## Deployment
-
-Deploy source:
-
-```bash
-sf project deploy start --source-dir force-app
-```
-
-Run tests:
-
-```bash
-sf apex run test --tests AccountReassignmentControllerTest,AccountReassignmentStoreTest --result-format human
-```
+- Move email configuration into Custom Metadata or Custom Settings. ⚙️
+- Externalize any org-specific record filters into a helper or strategy class.
+- Add an optional extension point for parent-child Account expansion if some orgs need hierarchy behavior.
+- Add more negative tests for org-specific validation rules if the target org has required custom fields on related objects.
+- If desired, remove the internal one-owner CSV methods from the controller and keep only the two public modes documented here.
 
 ## Documentation
 
 Detailed functional and technical notes are included in:
 
-- `docs/Functional and Technical Doc.docx`
+- `docs/Functional and Technical Doc.docx` 📘

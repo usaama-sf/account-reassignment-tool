@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Launches the Account Reassignment Tool Lightning Web Component.</description>
+    <label>Account Reassignment Tool</label>
+    <lightningComponent>c:accountReassignmentTool</lightningComponent>
+    <motif>Custom67: Gears</motif>
+</LightningComponentTab>

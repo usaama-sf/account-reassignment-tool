@@ -12,5 +12,9 @@
         <members>accountReassignmentTool</members>
         <name>LightningComponentBundle</name>
     </types>
+    <types>
+        <members>Account_Reassignment_Tool</members>
+        <name>CustomTab</name>
+    </types>
     <version>65.0</version>
 </Package>
