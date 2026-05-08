@@ -47,8 +47,6 @@ account-reassignment-tool/
             |       |-- accountReassignmentTool.html
             |       |-- accountReassignmentTool.js
             |       `-- accountReassignmentTool.js-meta.xml
-            `-- tabs/
-                `-- Account_Reassignment_Tool.tab-meta.xml
 ```
 
 ## Key Components
@@ -68,6 +66,7 @@ account-reassignment-tool/
 
 - `accountReassignmentTool`
   Exposes the two public reassignment modes, validates uploads before start, polls async batch progress, and swaps the top action area from `Start Reassignment` to `Download Result Workbook` once the workbook is ready.
+  The component can be used through a Lightning Component Tab, on a Lightning App Page, or by dragging it onto a Lightning page in App Builder.
 
 ### Tests
 
@@ -75,11 +74,6 @@ account-reassignment-tool/
   Covers validation, move-all flow, and account/user CSV flow.
 - `AccountReassignmentStoreTest.cls`
   Covers persisted state, workbook generation, and email/workbook lifecycle.
-
-### Custom Tab
-
-- `Account_Reassignment_Tool.tab-meta.xml`
-  Adds a Lightning Component tab so admins can expose the tool in the Salesforce app navigation.
 
 ## Generic Design Notes
 
@@ -99,9 +93,20 @@ account-reassignment-tool/
 - Workbook tabs with no success or failure rows.
 - Large-volume reassignment handled through staged async batch execution instead of synchronous LWC chaining.
 
+## Org Prerequisites
+
+Before using the tool in a target Salesforce org, confirm these features are enabled:
+
+- `Account Teams`
+- `Opportunity Teams`
+
+These features are important because the reassignment batch also evaluates and cleans up owner-aligned Account Team Member and Opportunity Team Member rows.
+
 ## Access Setup
 
-After deployment, make sure the users who will open the tool have access to the custom tab.
+After deployment, create a custom Lightning tab in Salesforce Setup and make sure the users who will open the tool have access to it.
+
+The component can also be exposed without a tab by adding it to a `Lightning App Page`, `Home Page`, or another supported Lightning page through App Builder drag-and-drop.
 
 You can grant this through either:
 
@@ -110,12 +115,18 @@ You can grant this through either:
 
 Recommended Salesforce setup steps:
 
-1. Go to `Setup -> Permission Sets` or `Setup -> Profiles`.
-2. Open the target Permission Set or Profile.
-3. Go to `Custom Tab Settings`.
-4. Find `Account Reassignment Tool`.
-5. Set the tab to `Default On` or `Available`.
-6. Add the tab to the target Lightning App navigation if needed.
+1. Deploy the project source or manifest.
+2. Go to `Setup -> Tabs`.
+3. In `Lightning Component Tabs`, click `New`.
+4. Select the `accountReassignmentTool` Lightning component.
+5. Enter the label `Account Reassignment Tool`.
+6. Choose a tab style and save.
+7. Go to `Setup -> Permission Sets` or `Setup -> Profiles`.
+8. Open the target Permission Set or Profile.
+9. Go to `Custom Tab Settings`.
+10. Find `Account Reassignment Tool`.
+11. Set the tab to `Default On` or `Available`.
+12. Add the tab to the target Lightning App navigation if needed.
 
 Without tab access, users may have the component deployed but still not see the tool in app navigation.
 
@@ -147,18 +158,21 @@ sf apex run test --tests AccountReassignmentControllerTest,AccountReassignmentSt
 
 ### Post-deployment checklist
 
-1. Confirm the custom tab is deployed.
-2. Grant tab access through a Profile or Permission Set.
-3. Add the tab to the required Lightning App navigation.
-4. Open the tool and validate both reassignment modes.
-5. Confirm outbound email settings if workbook attachments should be emailed to submitters.
+1. Enable `Account Teams` and `Opportunity Teams` in the target org.
+2. Create the `Account Reassignment Tool` Lightning Component tab in `Setup -> Tabs`.
+3. Grant tab access through a Profile or Permission Set.
+4. Add the tab to the required Lightning App navigation.
+5. Open the tool and validate both reassignment modes.
+6. Confirm an `Organization-Wide Email Address` exists for email sending and that `IsAllowAllProfiles` is enabled as `true`.
+7. Confirm outbound email settings if workbook attachments should be emailed to submitters.
 
 ## Assumptions
 
 - The org allows ownership changes for the target records.
 - The running user has access to the affected Accounts and related records.
 - Any org-specific validation rules or required fields on related objects are already understood and tested in the destination org.
-- An org-wide email address or valid outbound email configuration is available for workbook delivery, based on the current implementation in `AccountReassignmentStore.cls`.
+- An `Organization-Wide Email Address` or valid outbound email configuration is available for workbook delivery, based on the current implementation in `AccountReassignmentStore.cls`.
+- The selected `Organization-Wide Email Address` should have `IsAllowAllProfiles = true` so email sending is not blocked for the running user profile.
 
 ## Suggestions For Broader Reuse
 
